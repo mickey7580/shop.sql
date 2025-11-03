@@ -1,0 +1,308 @@
+
+
+--Create the Data base
+
+create database HotelReservations
+go
+
+--Use this Data base
+
+use HotelReservations
+go
+
+--Create the first table - Hotel information :
+
+create table Hotels (
+HotelID int primary key identity (1000, 1),
+HotelName varchar(20) not null,
+region varchar(20) not null,
+City varchar(20) not null,
+Phone varchar(20) unique not null,
+Adress varchar(30),
+HotelInfo TEXT 
+)
+
+--Create room types and price table:
+--(RoomPrise is for 2 persons in a dubble room per night)
+
+create table RoomTypes(
+RoomID int primary key identity (1,1),
+HotelID int references Hotels(HotelID),		 --Hotel ID FK
+RoomName varchar(20) not null,
+AdultCapacity int not null,
+childCapacity int not null,
+RoomPrice money,							 -- for 2 adults
+ChildPrice as (RoomPrice/4),				 -- for each child adition
+SingleRoom as (RoomPrice*0.85),				 -- for 1 adults in a singl room
+ThirdPerson as(RoomPrice/2*0.60+RoomPrice),  -- for 3 adults
+RoomInfo TEXT
+)
+
+--Create customers Dedails table
+
+create table Customers(
+CustID int primary key identity (1000,1),
+FirstName varchar(20) not null,
+LastName varchar(20) not null,
+Phone varchar(20) not null,
+Email varchar(30),
+Aderss varchar(30)
+)
+
+--Create the order details table
+
+create table Orders(
+OrderID int primary key identity (1,1),
+CustID int references Customers(CustID),							--Customer ID FK
+OrderDate datetime default getdate()  not null, 
+HotelID int references Hotels(HotelID),							    --Hotel ID FK
+CheckIn date not null,
+Checkout date not null,
+NightsNum as DATEDIFF(day,CheckIN,Checkout),						--Number of night calculated
+RoomID int references RoomTypes(RoomID),							--Room Type ID FK
+AdultsNum int default 2 not null CHECK (AdultsNum IN(1,2,3)),		--Max 3 adults in a room Min 1
+ChildrenNum int default 0 not null CHECK (ChildrenNum IN(0,1,2,3)), --Max 3 children in a room
+OrderPrice money not null											--Order Price
+)
+
+--insert the Hotels to Hotels Table:
+--Hotel's Name
+--Hotel's region
+--Hotel's city
+--Hotel's phone number
+--Hotel's adress
+--Hotel's description
+
+insert Hotels values 
+('Royal-Beach', 'Center', 'Tel-Aviv','03-740-5000',NULL,
+'Royal Beach Hotel Tel Aviv by Isrotel Exclusive is located on the Boardwalk, between Hayarkon and Herbert Samuel Street.'),
+('Kalvin Boutique', 'Center', 'Tel-Aviv','050-318-0318',NULL,
+'Located in Tel Aviv, Kalvin Boutique Hotel by Levinsky Market Tel-Aviv features accommodations with private balconies.'),
+('Cucu Hotel', 'Center', 'Tel-Aviv','03-775-5777',NULL,
+'Featuring free WiFi and a restaurant, Cucu Hotel offers accommodations in the heart of Tel Aviv, 164 feet from Dizengoff Square.'),
+('Montefiore 16', 'Center', 'Tel-Aviv','03-729-8729',NULL,
+'Providing free WiFi in its elegant air-conditioned rooms with Smart TVs, the Montefiore 16 - Urban Boutique Hotel is located on the corner between Rothschild Boulevard and Neve Tzedek and steps away...'),
+('Dan Eilat Hotel', 'South', 'Eilat','08-636-2222','North Beach Area, Eilat 88101',
+'Luxury Red Sea hotel with restaurants and a lively atmosphere.'),
+('Isrotel Yam Suf', 'South', 'Eilat','08-638-2222','Coral Beach, Eilat 88103',
+'Seafront hotel by Coral Beach with large pool complex and diving center.'),
+('Astral Village', 'South', 'Eilat','08-636-6802','Kamen 4, North Beach, Eilat',
+'Ground-floor village-style rooms around a central pool, near Ice Mall.'),
+('Astral Maris', 'South', 'Eilat','08-636-7444','Durban 6, Eilat',
+'Located right on Eilat promenade with a pool and kids facilities.'),
+('Ruth Safed Hotel', 'North', 'Safed','04-699-4666','Tet Zayin St 1a, Safed',
+'Historic hotel in Safed''s Old City overlooking Mount Meron.'),
+('Mitzpe Hayamim', 'North', 'Rosh Pina','04-699-4555','Safed Road 89, Rosh Pina',
+'Isrotel Exclusive spa hotel between Safed and Rosh Pina with organic farm-to-table dining.'),
+('The Way Inn', 'North', 'Safed','073-775-0045','Simtat Yud Zayin 23, Safed',
+'Boutique suites in the Artists'' Quarter with hammam and spa.'),
+('Edmond Hotel', 'North', 'Rosh Pina','04-906-4555','35 Derech HaGalil, Rosh Pina',
+'Stylish hotel with garden, pool and spa in central Rosh Pina.'),
+('Dan Panorama Haifa', 'North', 'Haifa','04-835-2222','107 Hanassi Avenue, Haifa',
+'City-center tower hotel with panoramic bay views.'),
+('Dan Carmel Haifa', 'North', 'Haifa','04-830-3030','85–87 Hanassi Avenue, Haifa',
+'Luxury hotel on Mount Carmel with pool, gym and fine dining.'),
+('Colony Hotel Haifa', 'North', 'Haifa','04-851-3344','28 Ben Gurion Blvd, Haifa',
+'Boutique hotel in the German Colony near the Baha''i Gardens.'),
+('Carmella Boutique', 'North', 'Haifa','04-830-2040','130 Hatshebi St., Haifa',
+'Boutique hotel in the heart of the Carmel with spa and garden.'),
+('Leonardo Plaza', 'Center', 'Netanya','09-793-1111','Ussishkin 1, Netanya',
+'Central Netanya hotel between Independence Square and the promenade with rooftop pool.'),
+('David Tower', 'Center', 'Netanya','09-373-0013','8 King David St., Netanya',
+'Adults-oriented luxury spa hotel overlooking the coast.'),
+('Island Suites Hotel', 'Center', 'Netanya','077-266-6666','10 Ben Ami Ave, Netanya',
+'All-suite beachfront tower hotel with balconies and sea views.'),
+('VERT Lagoon Netanya', 'Center', 'Netanya','073-387-5555','Kehilat Tsefat St 1, Netanya',
+'Modern spa hotel on Netanya''s bluffs with sea-view rooms and meeting facilities.')
+
+--Insert Room Types to RoomTypes table:
+--Hotel ID FK
+--Room name
+--Adults capacity for this room
+--Children capacity for this room
+--Room prise for one night for 2 adults
+--Room information
+
+insert RoomTypes values
+-- 1000 Royal-Beach (Tel-Aviv)
+(1000,'Standard',2,1,950,'Standard room with queen-size bed, walk-in shower, work desk and free Wi-Fi'),
+(1000,'Deluxe',2,1,1250,'Larger room with king-size bed, seating area and partial sea or city view'),
+(1000,'Family',2,2,1350,'Family room with king-size bed and sofa bed; suitable for 2 adults and 2 children'),
+(1000,'Suite',3,2,1850,'One-bedroom suite with separate living room and sofa bed'),
+
+-- 1001 Kalvin Boutique (Tel-Aviv)
+(1001,'Standard',2,1,950,'Cozy room with queen-size bed, shower and free Wi-Fi near Levinsky Market'),
+(1001,'Deluxe',2,1,1200,'Spacious room with king-size bed and seating corner'),
+(1001,'Family',2,2,1300,'Family room with double bed and sofa bed'),
+(1001,'Suite',3,2,1800,'Junior suite with living area'),
+
+-- 1002 Cucu Hotel (Tel-Aviv)
+(1002,'Standard',2,1,950,'Urban design room with queen-size bed by Dizengoff Square'),
+(1002,'Deluxe',2,1,1250,'Larger room with king-size bed and balcony when available'),
+(1002,'Family',2,2,1350,'Family room with sofa bed, suitable for 2+2'),
+(1002,'Suite',3,2,1850,'One-bedroom suite with lounge area'),
+
+-- 1003 Montefiore 16 (Tel-Aviv)
+(1003,'Standard',2,1,950,'Modern room with queen-size bed close to Rothschild Boulevard'),
+(1003,'Deluxe',2,1,1200,'Upgraded room with king-size bed and workspace'),
+(1003,'Family',2,2,1300,'Family room with double bed and sofa bed'),
+(1003,'Suite',3,2,1800,'Suite with separate seating area'),
+
+-- 1004 Dan Eilat Hotel
+(1004,'Standard',2,1,900,'Standard room with queen-size bed and balcony when available'),
+(1004,'Deluxe',2,1,1200,'Larger room with king-size bed and sea or pool view'),
+(1004,'Family',2,2,1400,'Family room with double bed and sofa bed'),
+(1004,'Suite',3,2,1900,'One-bedroom suite with living room and balcony'),
+
+-- 1005 Isrotel Yam Suf
+(1005,'Standard',2,1,900,'Standard room with queen-size bed near Coral Beach'),
+(1005,'Deluxe',2,1,1150,'Spacious room with king-size bed and garden or pool view'),
+(1005,'Family',2,2,1350,'Family room with sofa bed; close to pools'),
+(1005,'Suite',3,2,1850,'Suite with bedroom and living area'),
+
+-- 1006 Astral Village
+(1006,'Standard',2,1,900,'Ground-floor room with queen-size bed by the central pool'),
+(1006,'Deluxe',2,1,1150,'Larger unit with king-size bed and seating area'),
+(1006,'Family',2,2,1350,'Family unit with double bed and sofa bed'),
+(1006,'Suite',3,2,1850,'Suite cottage with separate living space'),
+
+-- 1007 Astral Maris
+(1007,'Standard',2,1,900,'Standard room with queen-size bed on the promenade'),
+(1007,'Deluxe',2,1,1200,'Upgraded room with king-size bed and partial sea view'),
+(1007,'Family',2,2,1400,'Family room with sofa bed; suitable for 2 adults and 2 children'),
+(1007,'Suite',3,2,1900,'Suite with living area and balcony'),
+
+-- 1008 Ruth Safed Hotel
+(1008,'Standard',2,1,750,'Stone-arched room with queen-size bed in the Old City'),
+(1008,'Deluxe',2,1,950,'Larger heritage room with king-size bed'),
+(1008,'Family',2,2,1100,'Family room with double bed and sofa bed'),
+(1008,'Suite',3,2,1500,'One-bedroom suite with living room'),
+
+-- 1009 Mitzpe Hayamim
+(1009,'Standard',2,1,800,'Standard room with queen-size bed and countryside feel'),
+(1009,'Deluxe',2,1,1000,'Spacious room with king-size bed and balcony when available'),
+(1009,'Family',2,2,1150,'Family room suitable for 2 adults and 2 children'),
+(1009,'Suite',3,2,1500,'Suite with separate lounge and nature views'),
+
+-- 1010 The Way Inn
+(1010,'Standard',2,1,750,'Unique room with queen-size bed in the Artists Quarter'),
+(1010,'Deluxe',2,1,950,'Larger boutique room with king-size bed'),
+(1010,'Family',2,2,1100,'Family room with sofa bed'),
+(1010,'Suite',3,2,1500,'Suite with bedroom and living area'),
+
+-- 1011 Edmond Hotel (Rosh Pina)
+(1011,'Standard',2,1,750,'Modern room with queen-size bed in central Rosh Pina'),
+(1011,'Deluxe',2,1,950,'Upgraded room with king-size bed and garden view'),
+(1011,'Family',2,2,1100,'Family room with double bed and sofa bed'),
+(1011,'Suite',3,2,1500,'Suite with separate lounge'),
+
+-- 1012 Dan Panorama Haifa
+(1012,'Standard',2,1,700,'Standard room with queen-size bed and city view'),
+(1012,'Deluxe',2,1,900,'Larger room with king-size bed and bay view'),
+(1012,'Family',2,2,1050,'Family room with sofa bed'),
+(1012,'Suite',3,2,1400,'Suite with bedroom and living area'),
+
+-- 1013 Dan Carmel Haifa
+(1013,'Standard',2,1,750,'Standard room with queen-size bed on Mount Carmel'),
+(1013,'Deluxe',2,1,950,'Spacious room with king-size bed and panoramic view'),
+(1013,'Family',2,2,1100,'Family room with double bed and sofa bed'),
+(1013,'Suite',3,2,1450,'Suite with separate living room'),
+
+-- 1014 Colony Hotel Haifa
+(1014,'Standard',2,1,700,'Boutique room with queen-size bed in the German Colony'),
+(1014,'Deluxe',2,1,900,'Larger room with king-size bed'),
+(1014,'Family',2,2,1050,'Family room with sofa bed; suitable for 2+2'),
+(1014,'Suite',3,2,1400,'Suite with lounge area'),
+
+-- 1015 Carmella Boutique Hotel
+(1015,'Standard',2,1,700,'Standard room with queen-size bed in the Carmel Center'),
+(1015,'Deluxe',2,1,900,'Upgraded room with king-size bed and seating area'),
+(1015,'Family',2,2,1050,'Family room with double bed and sofa bed'),
+(1015,'Suite',3,2,1400,'Suite with separate sitting room'),
+
+-- 1016 Leonardo Plaza Netanya
+(1016,'Standard',2,1,750,'Standard room with queen-size bed by Independence Square'),
+(1016,'Deluxe',2,1,950,'Larger room with king-size bed and sea-facing balcony when available'),
+(1016,'Family',2,2,1100,'Family room with sofa bed; suitable for 2 adults and 2 children'),
+(1016,'Suite',3,2,1500,'Suite with separate living area'),
+
+-- 1017 David Tower Netanya
+(1017,'Standard',2,1,800,'Elegant room with queen-size bed and walk-in shower'),
+(1017,'Deluxe',2,1,1000,'Deluxe room with king-size bed and partial sea view'),
+(1017,'Family',2,2,1150,'Family room with double bed and sofa bed'),
+(1017,'Suite',3,2,1500,'One-bedroom suite with lounge'),
+
+-- 1018 Island Suites Netanya
+(1018,'Standard',2,1,750,'Suite-style room with queen-size bed and balcony'),
+(1018,'Deluxe',2,1,950,'Larger suite room with king-size bed and kitchenette'),
+(1018,'Family',2,2,1100,'Family suite with sofa bed; suitable for 2+2'),
+(1018,'Suite',3,2,1500,'One-bedroom suite with living room and balcony'),
+
+-- 1019 VERT Lagoon Netanya
+(1019,'Standard',2,1,800,'Modern room with queen-size bed and balcony'),
+(1019,'Deluxe',2,1,1000,'Deluxe room with king-size bed and sea view'),
+(1019,'Family',2,2,1150,'Family room with double bed and sofa bed'),
+(1019,'Suite',3,2,1500,'Suite with separate living room and terrace')
+
+
+--Insert Customers details to customer table:
+--First name
+--Last name
+--Phone number
+--Email adress
+--Homeadress
+
+insert Customers values
+('Adam','Cohen','052-1112233','adam.cohen1000@gmail.com','Herzl 10, Tel-Aviv'),
+('Noa','Levi','053-9876543','noa.levi1001@gmail.com','Dizengoff 5, Tel-Aviv'),
+('Daniel','Mizrahi','054-7654321','daniel.mizrahi1002@gmail.com','Rothschild 22, Tel-Aviv'),
+('Maya','Peretz','052-3456789','maya.peretz1003@gmail.com','Allenby 12, Tel-Aviv'),
+('Tom','Biton','055-2233445','tom.biton1004@gmail.com','Ben-Gurion 8, Ramat-Gan'),
+('Lior','Azulay','058-5557788','lior.azulay1005@gmail.com','Ussishkin 4, Netanya'),
+('Dana','Barak','054-6601122','dana.barak1006@gmail.com','Hagefen 11, Haifa'),
+('Eitan','Katz','052-7744110','eitan.katz1007@gmail.com','Hatzionut 9, Haifa'),
+('Yael','Dahan','053-6001122','yael.dahan1008@gmail.com','HaPalmach 3, Safed'),
+('Ron','Shapira','055-7003344','ron.shapira1009@gmail.com','Hazoref 6, Haifa'),
+('Ofir','BenAmi','058-6405566','ofir.benami1010@gmail.com','Independence 3, Netanya'),
+('Shiri','Malka','054-6807788','shiri.malka1011@gmail.com','HaRimon 4, Rosh-Pina'),
+('Amit','Dayan','052-6012345','amit.dayan1012@gmail.com','Herzl 3, Givatayim'),
+('Gal','Hadad','053-6123456','gal.hadad1013@gmail.com','Weizmann 6, Holon'),
+('Hila','Koren','055-6234567','hila.koren1014@gmail.com','Begin 20, Bat-Yam'),
+('Ido','Dror','058-6345678','ido.dror1015@gmail.com','HaGalil 9, Rosh-Pina'),
+('Tal','BenDavid','054-6456789','tal.bendavid1016@gmail.com','HaNassi 15, Haifa'),
+('Roni','Navon','052-6567890','roni.navon1017@gmail.com','Yehuda 8, Petah-Tikva'),
+('Shir','Halevi','053-6678901','shir.halevi1018@gmail.com','Hashalom 11, Netanya'),
+('Guy','Sadeh','055-6789012','guy.sadeh1019@gmail.com','Sokolov 14, Rishon')
+
+--Insert Orders to Orders table :
+--Customer ID FK
+--Order date and time
+--Hotel ID FK
+--Check-in date
+--Check-out date
+--Room ID FK
+--Number of adults
+--Number of children
+--Price of the order
+
+insert Orders values
+(1000,'2025-08-16 12:00:00',1000,'2025-09-01','2025-09-05',1,2,0,3800),
+(1001,'2025-08-20 12:00:00',1001,'2025-09-10','2025-09-13',1,2,1,3563),
+(1002,'2025-08-25 12:00:00',1002,'2025-09-18','2025-09-20',2,1,0,2125),
+(1003,'2025-08-28 12:00:00',1003,'2025-09-25','2025-09-27',3,2,2,3900),
+(1004,'2025-09-10 12:00:00',1004,'2025-10-02','2025-10-05',2,2,0,3600),
+(1005,'2025-09-15 12:00:00',1005,'2025-10-08','2025-10-12',1,2,1,4500),
+(1006,'2025-09-20 12:00:00',1006,'2025-10-15','2025-10-17',3,2,2,4050),
+(1007,'2025-09-25 12:00:00',1007,'2025-10-22','2025-10-25',1,1,1,2970),
+(1008,'2025-10-10 12:00:00',1008,'2025-10-29','2025-10-31',2,2,0,1900),
+(1009,'2025-10-15 12:00:00',1009,'2025-11-05','2025-11-07',4,2,1,3750),
+(1010,'2025-10-20 12:00:00',1010,'2025-11-10','2025-11-14',1,1,0,2550),
+(1011,'2025-10-25 12:00:00',1011,'2025-11-16','2025-11-17',3,2,2,1650),
+(1012,'2025-11-05 12:00:00',1012,'2025-11-20','2025-11-23',1,2,0,2100),
+(1013,'2025-11-10 12:00:00',1013,'2025-11-25','2025-11-27',2,2,1,2375),
+(1014,'2025-11-15 12:00:00',1014,'2025-11-30','2025-12-02',1,1,1,1540),
+(1015,'2025-11-20 12:00:00',1015,'2025-12-06','2025-12-10',3,2,2,6300),
+(1016,'2025-11-25 12:00:00',1016,'2025-12-15','2025-12-19',2,2,0,3800),
+(1017,'2025-11-30 12:00:00',1017,'2025-12-22','2025-12-25',1,2,1,3000),
+(1018,'2025-12-05 12:00:00',1018,'2025-12-28','2025-12-31',2,1,0,2423),
+(1019,'2025-12-10 12:00:00',1019,'2026-01-05','2026-01-07',4,2,2,4500)
